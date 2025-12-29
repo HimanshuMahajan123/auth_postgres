@@ -16,8 +16,7 @@ const registerUser = asyncHandler(async (req, res) => {
     throw new ApiError(400, "User with this email already exists");
   }
 
-  const hashed_password = hashPassword(password);
-  console.log(hashed_password);
+  const hashed_password = await hashPassword(password);
 
   const user = await pool.query(
     `INSERT INTO users(name , email , password_hash)
@@ -36,6 +35,34 @@ const registerUser = asyncHandler(async (req, res) => {
 });
 
 //login user
-const loginUser = asyncHandler(async (req, res) => {});
+const loginUser = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
 
-export { registerUser };
+  if (!email || !password) {
+    throw new ApiError(400, "Both fields are required");
+  }
+
+  const result = await pool.query(`SELECT * FROM users WHERE email = $1`, [
+    email,
+  ]);
+
+  if (result.rows.length === 0) {
+    throw new ApiError(401, "Invalid credentials");
+  }
+
+  const user = result.rows[0];
+
+  const validate = await comparePassword(password, user.password_hash);
+  if (!validate) {
+    throw new ApiError(401, "Invalid password");
+  }
+
+  const data = {
+    username: user.name,
+    email: user.email,
+  };
+
+  res.status(200).json(new ApiResponse(200, data, "user logged in"));
+});
+
+export { registerUser, loginUser };
