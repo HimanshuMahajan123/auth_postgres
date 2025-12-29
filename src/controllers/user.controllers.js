@@ -65,4 +65,20 @@ const loginUser = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, data, "user logged in"));
 });
 
-export { registerUser, loginUser };
+//get all registered users
+const getUsers = asyncHandler(async (req, res) => {
+  const result = await pool.query(
+    `SELECT name , email , created_at FROM users`
+  );
+
+  const users = result.rows;
+
+  console.log(users.length);
+
+  console.log(users);
+  res
+    .status(200)
+    .json(new ApiResponse(200, users, "users fetched successfully"));
+});
+
+export { registerUser, loginUser, getUsers };
