@@ -3,6 +3,7 @@ import { hashPassword, comparePassword } from "../utils/hash.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
+import { compare } from "bcrypt";
 
 //Register user
 const registerUser = asyncHandler(async (req, res) => {
@@ -81,4 +82,46 @@ const getUsers = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, users, "users fetched successfully"));
 });
 
-export { registerUser, loginUser, getUsers };
+//change password(practicing update)
+const changePassword = asyncHandler(async (req, res) => {
+  const { email, isLoggedIn, password, newPassword } = req.body;
+
+  if (!email || !password || !newPassword) {
+    throw new ApiError(400, "All fields are necessary");
+  }
+
+  if (!isLoggedIn) {
+    throw new ApiError(401, "Invalid User");
+  }
+
+  const result = await pool.query(
+    `SELECT name , password_hash FROM users where email = $1`,
+    [email]
+  );
+
+  if (result.rows.length === 0) {
+    throw new ApiError(401, "Invalid email or password");
+  }
+
+  const user = result.rows[0];
+
+  const validate = await comparePassword(password, user.password_hash);
+  if (!validate) {
+    throw new ApiError(401, "Invalid email or password");
+  }
+
+  const new_hash = await hashPassword(newPassword);
+
+  await pool.query(
+    `
+    UPDATE users
+    SET password_hash = $1
+    WHERE email = $2
+    `,
+    [new_hash, email]
+  );
+
+  res.status(200).json(new ApiResponse(200, {}, "PASSWORD updated"));
+});
+
+export { registerUser, loginUser, getUsers, changePassword };
