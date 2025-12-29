@@ -1,0 +1,32 @@
+{
+  "name": "auth_postgres",
+  "version": "1.0.0",
+  "description": "auth system using express.js and PostgreSQL",
+  "keywords": [
+    "postgres",
+    "express"
+  ],
+  "homepage": "https://github.com/HimanshuMahajan123/auth_postgres#readme",
+  "bugs": {
+    "url": "https://github.com/HimanshuMahajan123/auth_postgres/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HimanshuMahajan123/auth_postgres.git"
+  },
+  "license": "ISC",
+  "author": "himanshu",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start" : "node ./src/index.js",
+    "dev" : "nodemon ./src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
